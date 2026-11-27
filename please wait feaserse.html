@@ -1,0 +1,2113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AS Media — Card Portal, Sub-Admin & Admin Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<style id="dynamicCustomFontsStyle"></style>
+<style>
+  :root {
+    --bg: #070b14;
+    --surface: #0f172a;
+    --surface-2: #1e293b;
+    --border: rgba(255, 255, 255, 0.12);
+    --primary: #6366f1;
+    --primary-2: #8b5cf6;
+    --success: #10b981;
+    --danger: #f43f5e;
+    --warn: #f59e0b;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    min-height: 100vh;
+    background:
+      radial-gradient(circle at 15% 15%, rgba(99, 102, 241, 0.2), transparent 40%),
+      radial-gradient(circle at 85% 80%, rgba(139, 92, 246, 0.16), transparent 40%),
+      linear-gradient(160deg, #060911, var(--bg));
+    color: var(--text);
+    padding: 18px;
+  }
+
+  .top-bar {
+    max-width: 1240px;
+    margin: 0 auto 20px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    background: rgba(15, 23, 42, 0.85);
+    border: 1px solid var(--border);
+    padding: 12px 18px;
+    border-radius: 16px;
+    backdrop-filter: blur(12px);
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 800;
+    font-size: 16px;
+  }
+
+  .mode-tabs {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .tab-btn {
+    padding: 9px 15px;
+    border-radius: 11px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--muted);
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+
+  .tab-btn.active {
+    background: linear-gradient(135deg, var(--primary), var(--primary-2));
+    color: #fff;
+    border-color: transparent;
+  }
+
+  .first-wrap {
+    max-width: 560px;
+    margin: 24px auto;
+  }
+
+  .panel {
+    background: rgba(15, 23, 42, 0.85);
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    padding: 24px;
+    backdrop-filter: blur(14px);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+  }
+
+  h1 {
+    font-size: 26px;
+    font-weight: 800;
+    text-align: center;
+    margin-bottom: 6px;
+  }
+
+  .sub {
+    text-align: center;
+    color: var(--muted);
+    font-size: 13px;
+    margin-bottom: 20px;
+  }
+
+  .field { margin-bottom: 16px; }
+
+  label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: #e2e8f0;
+    margin-bottom: 7px;
+  }
+
+  input[type="text"],
+  input[type="date"],
+  input[type="password"],
+  input[type="number"],
+  select {
+    width: 100%;
+    padding: 12px 14px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: #050811;
+    color: #fff;
+    font-size: 14px;
+    font-family: inherit;
+    outline: none;
+  }
+
+  input:focus, select:focus {
+    border-color: var(--primary);
+  }
+
+  input[type="date"]::-webkit-calendar-picker-indicator {
+    filter: invert(1);
+    cursor: pointer;
+  }
+
+  .upload-box {
+    border: 1.5px dashed rgba(148, 163, 184, 0.35);
+    border-radius: 14px;
+    padding: 14px;
+    background: rgba(5, 8, 17, 0.7);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    cursor: pointer;
+  }
+
+  .photo-thumb {
+    width: 68px;
+    height: 82px;
+    border-radius: 10px;
+    object-fit: cover;
+    background: #1e293b;
+    flex-shrink: 0;
+  }
+
+  .btn-primary {
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: 13px;
+    background: linear-gradient(135deg, var(--primary), var(--primary-2));
+    color: #fff;
+    font-size: 15px;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+  }
+
+  .btn-success {
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: 13px;
+    background: linear-gradient(135deg, #059669, var(--success));
+    color: #fff;
+    font-size: 15px;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+  }
+
+  .btn-sm {
+    padding: 8px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .btn-danger {
+    padding: 7px 11px;
+    border-radius: 9px;
+    border: 1px solid rgba(244, 63, 94, 0.35);
+    background: rgba(244, 63, 94, 0.15);
+    color: #fda4af;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+  }
+
+  canvas {
+    width: 100%;
+    height: auto;
+    border-radius: 12px;
+    background: #020617;
+    border: 1px solid var(--border);
+    display: block;
+  }
+
+  .admin-shell {
+    max-width: 1240px;
+    margin: 0 auto;
+  }
+
+  .login-card {
+    max-width: 390px;
+    margin: 50px auto;
+  }
+
+  .admin-grid {
+    display: grid;
+    grid-template-columns: 1.25fr 0.75fr;
+    gap: 20px;
+  }
+
+  @media (max-width: 960px) {
+    .admin-grid { grid-template-columns: 1fr; }
+  }
+
+  .tpl-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
+    gap: 12px;
+    margin-top: 14px;
+  }
+
+  .tpl-card {
+    background: #050811;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 9px;
+  }
+
+  .tpl-card.selected {
+    border-color: var(--primary);
+  }
+
+  .tpl-card.next-loop {
+    border-color: var(--success);
+  }
+
+  .tpl-card img {
+    width: 100%;
+    height: 98px;
+    object-fit: cover;
+    border-radius: 8px;
+    margin-bottom: 7px;
+    cursor: pointer;
+  }
+
+  .mapper-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-top: 14px;
+  }
+
+  @media (max-width: 600px) {
+    .mapper-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  .pt-control-box {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .pt-step-btn {
+    width: 36px;
+    height: 42px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: #fff;
+    font-weight: 800;
+    font-size: 16px;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .pt-step-btn:hover {
+    border-color: var(--primary);
+    background: #273549;
+  }
+
+  .pt-slider-row {
+    grid-column: 1 / -1;
+    background: rgba(5, 8, 17, 0.65);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .pt-slider-row input[type="range"] {
+    flex: 1;
+    accent-color: var(--primary);
+    cursor: pointer;
+  }
+
+  .pt-badge {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11.5px;
+    color: #93c5fd;
+    background: rgba(99, 102, 241, 0.16);
+    padding: 4px 9px;
+    border-radius: 8px;
+    white-space: nowrap;
+  }
+
+  .custom-text-box {
+    grid-column: 1 / -1;
+    background: rgba(5, 8, 17, 0.65);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .custom-text-chips {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .ct-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #050811;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 5px 9px;
+    font-size: 12px;
+  }
+
+  .ct-chip-del {
+    border: none;
+    background: rgba(244, 63, 94, 0.2);
+    color: #fda4af;
+    border-radius: 6px;
+    padding: 2px 6px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+  }
+
+  th, td {
+    text-align: left;
+    padding: 9px 8px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  th {
+    color: var(--muted);
+    font-size: 11px;
+    text-transform: uppercase;
+  }
+
+  .lead-img {
+    width: 44px;
+    height: 54px;
+    object-fit: cover;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+  }
+
+  .subadmin-card {
+    background: #050811;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 14px;
+    display: grid;
+    grid-template-columns: 96px 1fr;
+    gap: 16px;
+    align-items: center;
+  }
+
+  @media (max-width: 640px) {
+    .subadmin-card { grid-template-columns: 1fr; }
+  }
+
+  .status-pill {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    display: inline-block;
+  }
+
+  .status-pending {
+    color: #fcd34d;
+    background: rgba(245, 158, 11, 0.16);
+  }
+
+  .status-ready {
+    color: #6ee7b7;
+    background: rgba(16, 185, 129, 0.16);
+  }
+
+  .timer-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11.5px;
+    color: #93c5fd;
+    background: rgba(59, 130, 246, 0.14);
+    border: 1px solid rgba(59, 130, 246, 0.28);
+    padding: 3px 9px;
+    border-radius: 8px;
+    display: inline-block;
+  }
+
+  .wait-spinner {
+    width: 44px;
+    height: 44px;
+    border: 4px solid rgba(148, 163, 184, 0.22);
+    border-top-color: var(--primary);
+    border-radius: 50%;
+    margin: 0 auto 16px;
+    animation: spinWait 0.9s linear infinite;
+  }
+
+  @keyframes spinWait {
+    to { transform: rotate(360deg); }
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 18px;
+    right: 18px;
+    background: #10b981;
+    color: #052e16;
+    font-weight: 700;
+    font-size: 13px;
+    padding: 10px 16px;
+    border-radius: 12px;
+    z-index: 99;
+    display: none;
+  }
+
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+
+  <div class="toast" id="toastBox"></div>
+
+  <div class="top-bar">
+    <div class="brand">
+      <span>AS MEDIA</span>
+      <span style="font-size:11px;color:#93c5fd;font-family:'JetBrains Mono',monospace;" id="syncModeBadge">FIREBASE LIVE</span>
+    </div>
+    <div class="mode-tabs">
+      <button class="tab-btn active" id="tabFirst" onclick="setView('first')">First Page (Lead & Card)</button>
+      <button class="tab-btn" id="tabSubAdmin" onclick="setView('subadmin')">Sub Admin Panel</button>
+      <button class="tab-btn" id="tabAdmin" onclick="setView('admin')">Admin Panel</button>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- FIRST PAGE: NAME, DOB, PHOTO -> PLEASE WAIT -> READY CARD            -->
+  <!-- ===================================================================== -->
+  <div class="first-wrap" id="firstPageView">
+    <div class="panel" id="leadFormPanel">
+      <h1>Instant Card Generator</h1>
+      <p class="sub">Enter Name, Date of Birth & Photo to generate your card</p>
+
+      <form id="leadForm" autocomplete="off">
+        <div class="field">
+          <label for="leadName">Full Name</label>
+          <input type="text" id="leadName" placeholder="e.g. TANVIR AHMED" required>
+        </div>
+
+        <div class="field">
+          <label for="leadDob">Date of Birth</label>
+          <input type="date" id="leadDob" required>
+        </div>
+
+        <div class="field">
+          <label>Photo</label>
+          <label class="upload-box" for="leadPhotoFile">
+            <img id="leadPhotoPreview" class="photo-thumb" alt="Preview" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='68' height='82' viewBox='0 0 68 82'%3E%3Crect width='68' height='82' rx='10' fill='%231e293b'/%3E%3Ccircle cx='34' cy='30' r='12' fill='%23475569'/%3E%3Cpath d='M13 70c2-12 11-19 21-19s19 7 21 19' fill='%23475569'/%3E%3C/svg%3E">
+            <div>
+              <div style="font-weight:700;font-size:14px;" id="leadPhotoLabel">Upload Photo</div>
+              <div style="font-size:12px;color:#94a3b8;margin-top:3px;">JPG or PNG portrait</div>
+            </div>
+          </label>
+          <input type="file" id="leadPhotoFile" accept="image/*" class="hidden" required>
+        </div>
+
+        <button type="submit" class="btn-primary">Generate Card</button>
+      </form>
+    </div>
+
+    <!-- SIMPLE PLEASE WAIT SCREEN (NO INTERNAL DETAILS EXPOSED TO USER) -->
+    <div class="panel hidden" id="waitingSubAdminPanel" style="text-align:center;padding:42px 24px;">
+      <div class="wait-spinner"></div>
+      <h2 style="font-size:21px;font-weight:800;margin-bottom:8px;">Please wait...</h2>
+      <p style="font-size:13.5px;color:#94a3b8;margin-bottom:22px;">Your card is being prepared.</p>
+      <button type="button" class="btn-sm" style="justify-content:center;padding:10px 18px;" onclick="startNewLeadFromFirstPage()">Start Over</button>
+    </div>
+
+    <!-- READY CARD VIEW -->
+    <div class="panel hidden" id="readyCardPanel">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+        <strong style="font-size:16px;">Card Ready</strong>
+        <span class="status-pill status-ready">READY</span>
+      </div>
+
+      <div style="margin-bottom:14px;">
+        <canvas id="finalCardCanvas" width="1000" height="630"></canvas>
+      </div>
+
+      <div id="finalSummaryText" style="font-family:'JetBrains Mono',monospace;font-size:11.5px;color:#94a3b8;margin-bottom:14px;text-align:center;"></div>
+
+      <button type="button" class="btn-success" onclick="downloadReadyCard()">Download Card</button>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- SUB ADMIN PANEL: LIVE AGE TIMER + PHOTO EDIT & UPLOAD                 -->
+  <!-- ===================================================================== -->
+  <div class="admin-shell hidden" id="subAdminView">
+    <div class="panel login-card" id="subAdminLoginBox">
+      <h2 style="font-size:20px;font-weight:800;margin-bottom:6px;">Sub Admin Login</h2>
+      <p style="font-size:13px;color:#94a3b8;margin-bottom:16px;">Enter password to edit and upload lead photos</p>
+      <form id="subAdminLoginForm">
+        <div class="field">
+          <label for="subAdminPass">Password</label>
+          <input type="password" id="subAdminPass" placeholder="Enter password" required>
+        </div>
+        <button type="submit" class="btn-primary">Unlock Sub Admin</button>
+      </form>
+      <div id="subAdminLoginErr" style="color:#fda4af;font-size:12px;margin-top:10px;display:none;">Incorrect password!</div>
+    </div>
+
+    <div class="hidden" id="subAdminMainPanel">
+      <div class="panel" style="margin-bottom:20px;padding:16px 20px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;">
+        <div>
+          <strong style="font-size:17px;">Sub Admin Photo Queue</strong>
+          <div style="font-size:12px;color:#94a3b8;">Live elapsed time shows how long ago each lead arrived</div>
+        </div>
+        <button class="btn-danger" onclick="lockSubAdmin()">Lock</button>
+      </div>
+
+      <div class="panel">
+        <h3 style="font-size:15px;font-weight:700;margin-bottom:14px;">Incoming Leads (<span id="subAdminLeadCount">0</span>)</h3>
+        <div id="subAdminQueueList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- ADMIN PANEL (PASSWORD: asmedia143@) + FULL TEMPLATE ADJUST + LOOP     -->
+  <!-- ===================================================================== -->
+  <div class="admin-shell hidden" id="adminView">
+    <div class="panel login-card" id="adminLoginBox">
+      <h2 style="font-size:20px;font-weight:800;margin-bottom:6px;">Admin Login</h2>
+      <p style="font-size:13px;color:#94a3b8;margin-bottom:16px;">Enter password to access templates & leads</p>
+      <form id="adminLoginForm">
+        <div class="field">
+          <label for="adminPass">Password</label>
+          <input type="password" id="adminPass" placeholder="Enter password" required>
+        </div>
+        <button type="submit" class="btn-primary">Unlock Admin</button>
+      </form>
+      <div id="adminLoginErr" style="color:#fda4af;font-size:12px;margin-top:10px;display:none;">Incorrect password!</div>
+    </div>
+
+    <div class="hidden" id="adminMainPanel">
+      <div class="panel" style="margin-bottom:20px;padding:16px 20px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;">
+        <div>
+          <strong style="font-size:17px;">Admin Control & Template Adjuster</strong>
+          <div style="font-size:12px;color:#94a3b8;" id="loopStatusLabel">Template Loop: #1 | Serials Issued: 0</div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn-sm" onclick="resetLoopCounters()">Reset Loop & Serial</button>
+          <button class="btn-danger" onclick="lockAdmin()">Lock</button>
+        </div>
+      </div>
+
+      <div class="admin-grid">
+        <div>
+          <div class="panel" style="margin-bottom:20px;">
+            <h3 style="font-size:15px;font-weight:700;margin-bottom:12px;">Unlimited Card Templates (Auto Loop)</h3>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <input type="text" id="newTplName" placeholder="Template title (optional)" style="flex:1;min-width:180px;">
+              <label class="btn-sm" style="display:inline-flex;align-items:center;cursor:pointer;">
+                + Add Template
+                <input type="file" id="newTplFile" accept="image/*" class="hidden">
+              </label>
+            </div>
+            <div class="tpl-grid" id="tplGrid"></div>
+          </div>
+
+          <div class="panel">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;flex-wrap:wrap;gap:8px;">
+              <h3 style="font-size:15px;font-weight:700;">Template Adjust (Drag on Canvas or Edit Values)</h3>
+              <span style="font-size:11px;color:#93c5fd;">Text Size (pt) • Rotate • Font</span>
+            </div>
+
+            <canvas id="mapperCanvas" width="1000" height="630" style="cursor:grab;"></canvas>
+
+            <div class="mapper-grid">
+              <div>
+                <label>Field</label>
+                <select id="mapFieldKey"></select>
+              </div>
+              <div>
+                <label>X Position</label>
+                <input type="number" id="mapX">
+              </div>
+              <div>
+                <label>Y Position</label>
+                <input type="number" id="mapY">
+              </div>
+              <div>
+                <label id="mapSizeLabel">Text Size (pt)</label>
+                <div class="pt-control-box">
+                  <button type="button" class="pt-step-btn" onclick="stepPtSize(-0.5)">−</button>
+                  <input type="number" id="mapSize" step="0.5" min="4" max="150">
+                  <button type="button" class="pt-step-btn" onclick="stepPtSize(0.5)">+</button>
+                </div>
+              </div>
+              <div>
+                <label>Rotate (deg)</label>
+                <div class="pt-control-box">
+                  <button type="button" class="pt-step-btn" onclick="stepRotate(-1)">−</button>
+                  <input type="number" id="mapRotate" step="0.5" min="-180" max="180" value="0">
+                  <button type="button" class="pt-step-btn" onclick="stepRotate(1)">+</button>
+                </div>
+              </div>
+              <div id="textFontWrap">
+                <label>Font Family</label>
+                <select id="mapFont"></select>
+              </div>
+              <div id="photoExtraW" class="hidden">
+                <label>Photo Width</label>
+                <input type="number" id="mapW">
+              </div>
+              <div id="photoExtraH">
+                <label>Photo Height</label>
+                <input type="number" id="mapH">
+              </div>
+              <div id="textColorWrap">
+                <label>Text Color</label>
+                <input type="color" id="mapColor" style="width:100%;height:42px;padding:3px;border-radius:10px;background:#050811;border:1px solid var(--border);">
+              </div>
+              <div id="customTextValueWrap" class="hidden">
+                <label>Text Content</label>
+                <input type="text" id="mapCustomValue">
+              </div>
+              <div style="display:flex; align-items:flex-end; gap:6px;">
+                <button type="button" class="btn-success" onclick="saveTemplateAdjust()">Save Adjust</button>
+                <button type="button" class="btn-danger hidden" id="deleteSelectedCustomBtn" onclick="deleteSelectedCustomText()">Delete</button>
+              </div>
+
+              <div class="custom-text-box">
+                <input type="text" id="newCustomTextInput" placeholder="New text to add on card..." style="flex:1;min-width:160px;padding:9px 12px;">
+                <button type="button" class="btn-sm" onclick="addNewCustomText()">+ Add Text</button>
+
+                <input type="text" id="newCustomFontName" placeholder="Custom font name (optional)" style="width:170px;padding:9px 12px;">
+                <label class="btn-sm" style="display:inline-flex;align-items:center;cursor:pointer;">
+                  + Add Custom Font
+                  <input type="file" id="newCustomFontFile" accept=".ttf,.otf,.woff,.woff2" class="hidden">
+                </label>
+              </div>
+
+              <div class="custom-text-chips" id="customTextChips"></div>
+
+              <div class="pt-slider-row" id="ptSliderRow">
+                <span style="font-size:12px;font-weight:700;color:#cbd5e1;white-space:nowrap;">Quick PT Size</span>
+                <input type="range" id="mapSizeRange" min="6" max="72" step="0.5" value="22">
+                <span class="pt-badge" id="ptLiveBadge">22 pt (29.3 px)</span>
+              </div>
+
+              <div class="pt-slider-row" id="rotSliderRow">
+                <span style="font-size:12px;font-weight:700;color:#cbd5e1;white-space:nowrap;">Rotate Angle</span>
+                <input type="range" id="mapRotateRange" min="-180" max="180" step="0.5" value="0">
+                <span class="pt-badge" id="rotLiveBadge">0°</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3 style="font-size:15px;font-weight:700;margin-bottom:12px;">Collected Leads (<span id="adminLeadCount">0</span>)</h3>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Photo</th>
+                  <th>Name / License</th>
+                  <th>DOB / Issue / Exp</th>
+                  <th>Status / Place</th>
+                  <th>Del</th>
+                </tr>
+              </thead>
+              <tbody id="adminLeadsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+const ADMIN_PASS = "asmedia143@";
+const SUBADMIN_PASS = "subadmin143@";
+const LOCAL_FALLBACK_KEY = "asmedia_fallback_state_v1";
+const PT_TO_PX = 96 / 72;
+const CARD_TEXT_FONT = "'Inter', Arial, Helvetica, sans-serif";
+const BUILTIN_FONTS = [
+  "'Inter', Arial, Helvetica, sans-serif",
+  "'Plus Jakarta Sans', sans-serif",
+  "'JetBrains Mono', monospace",
+  "Georgia, serif",
+  "Arial, sans-serif",
+  "'Courier New', monospace"
+];
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCryH6Aey2laF2DjWLc7M6rfmRDlhBynWY",
+  authDomain: "as-media-5ab36.firebaseapp.com",
+  databaseURL: "https://as-media-5ab36-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "as-media-5ab36",
+  storageBucket: "as-media-5ab36.firebasestorage.app",
+  messagingSenderId: "614778245585",
+  appId: "1:614778245585:web:a8d98f01564f81d39f10f0",
+  measurementId: "G-73V9YRJLD5"
+};
+
+let db = null;
+let firebaseOnline = false;
+let suppressRemoteTemplates = false;
+
+try {
+  firebase.initializeApp(firebaseConfig);
+  db = firebase.database();
+  firebaseOnline = true;
+} catch (_) {
+  firebaseOnline = false;
+}
+
+const AUTO_FIELDS = {
+  nationality: "BANGLADESHI",
+  americanText: "American",
+  issueDate: "24/03/2025",
+  expiryDate: "24/03/2030",
+  placeOfIssue: "DHAKA, BANGLADESH",
+  diCode: "di 957"
+};
+
+function getDefaultLayout() {
+  return {
+    photo: { x: 56, y: 145, w: 205, h: 255, size: 12, rotate: 0 },
+    licenseNo: { x: 305, y: 155, size: 18, color: "#1c1c1c", rotate: 0, font: CARD_TEXT_FONT },
+    name: { x: 305, y: 200, size: 22.5, color: "#1c1c1c", rotate: 0, font: CARD_TEXT_FONT },
+    arabic: { x: 305, y: 245, size: 19, color: "#1c1c1c", rotate: 0, font: CARD_TEXT_FONT },
+    nationality: { x: 305, y: 290, size: 14, color: "#1c1c1c", rotate: 0, font: CARD_TEXT_FONT },
+    americanText: { x: 455, y: 290, size: 14, color: "#1c1c1c", rotate: 0, font: CARD_TEXT_FONT },
+    dob: { x: 305, y: 330, size: 15, color: "#1c1c1c", rotate: 0, font: CARD_TEXT_FONT },
+    issueDate: { x: 305, y: 372, size: 13.5, color: "#1c1c1c", rotate: 0, font: CARD_TEXT_FONT },
+    expiryDate: { x: 545, y: 372, size: 13.5, color: "#1c1c1c", rotate: 0, font: CARD_TEXT_FONT },
+    placeOfIssue: { x: 305, y: 414, size: 13.5, color: "#1c1c1c", rotate: 0, font: CARD_TEXT_FONT },
+    diCode: { x: 305, y: 456, size: 14, color: "#1c1c1c", rotate: 0, font: CARD_TEXT_FONT },
+    customTexts: []
+  };
+}
+
+function ptToPx(pt) {
+  return (Number(pt) || 15) * PT_TO_PX;
+}
+
+function createSampleCardImage() {
+  const c = document.createElement("canvas");
+  c.width = 1000;
+  c.height = 630;
+  const ctx = c.getContext("2d");
+  const grad = ctx.createLinearGradient(0, 0, 1000, 630);
+  grad.addColorStop(0, "#f8fafc");
+  grad.addColorStop(1, "#e2e8f0");
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 1000, 630);
+
+  ctx.fillStyle = "#0f172a";
+  ctx.fillRect(0, 0, 1000, 96);
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "800 28px 'Plus Jakarta Sans', sans-serif";
+  ctx.fillText("IDENTITY & LICENSE CARD", 56, 58);
+
+  ctx.strokeStyle = "#cbd5e1";
+  ctx.lineWidth = 3;
+  ctx.strokeRect(18, 18, 964, 594);
+  return c.toDataURL("image/png");
+}
+
+let state = {
+  templates: [],
+  customFonts: [],
+  leads: [],
+  rotation: { templateIndex: 0, serialCount: 0 },
+  selectedTplIdx: 0,
+  adminUnlocked: false,
+  subAdminUnlocked: false,
+  draggingKey: null,
+  dragOffset: { x: 0, y: 0 },
+  leadPhotoData: "",
+  activeUserLeadId: "",
+  lastRenderedLeadId: "",
+  lastDownloadName: "card.png"
+};
+
+function formatElapsedTime(createdAt) {
+  const ts = Number(createdAt) || Date.now();
+  const diffSec = Math.max(0, Math.floor((Date.now() - ts) / 1000));
+  if (diffSec < 60) return `${diffSec}s ago`;
+  const mins = Math.floor(diffSec / 60);
+  const remSec = diffSec % 60;
+  if (mins < 60) return `${mins}m ${remSec}s ago`;
+  const hrs = Math.floor(mins / 60);
+  const remMins = mins % 60;
+  if (hrs < 24) return `${hrs}h ${remMins}m ago`;
+  const days = Math.floor(hrs / 24);
+  const remHrs = hrs % 24;
+  return `${days}d ${remHrs}h ago`;
+}
+
+function formatArrivalClock(createdAt) {
+  const ts = Number(createdAt);
+  if (!ts) return "";
+  try {
+    return new Date(ts).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+  } catch (_) {
+    return "";
+  }
+}
+
+function updateLiveTimers() {
+  document.querySelectorAll("[data-created-at]").forEach((el) => {
+    const ts = Number(el.getAttribute("data-created-at")) || Date.now();
+    el.textContent = formatElapsedTime(ts);
+  });
+}
+
+setInterval(updateLiveTimers, 1000);
+
+function applyCustomFontsCss() {
+  const styleEl = document.getElementById("dynamicCustomFontsStyle");
+  if (!styleEl) return;
+  const rules = (state.customFonts || []).map(cf => {
+    return `@font-face { font-family: '${cf.family}'; src: url('${cf.dataUrl}'); }`;
+  }).join("\n");
+  styleEl.textContent = rules;
+}
+
+function populateFontSelect(selectedFont) {
+  const sel = document.getElementById("mapFont");
+  if (!sel) return;
+  const customFamilies = (state.customFonts || []).map(cf => `'${cf.family}', sans-serif`);
+  const allFonts = [...BUILTIN_FONTS, ...customFamilies];
+  if (selectedFont && !allFonts.includes(selectedFont)) {
+    allFonts.push(selectedFont);
+  }
+  sel.innerHTML = "";
+  allFonts.forEach(fn => {
+    const opt = document.createElement("option");
+    opt.value = fn;
+    opt.textContent = fn.replace(/'/g, "");
+    sel.appendChild(opt);
+  });
+  sel.value = selectedFont || BUILTIN_FONTS[0];
+}
+
+function populateFieldSelect(layout, preferredKey) {
+  const sel = document.getElementById("mapFieldKey");
+  if (!sel) return;
+  const baseFields = [
+    { val: "photo", label: "Photo" },
+    { val: "licenseNo", label: "License No" },
+    { val: "name", label: "Name" },
+    { val: "nationality", label: "Nationality" },
+    { val: "americanText", label: "American (Auto)" },
+    { val: "dob", label: "Date of Birth" },
+    { val: "issueDate", label: "Issue Date" },
+    { val: "expiryDate", label: "Expiry Date" },
+    { val: "placeOfIssue", label: "Place of Issue" },
+    { val: "arabic", label: "Arabic Name" },
+    { val: "diCode", label: "DI Code (di 957)" }
+  ];
+  const customs = Array.isArray(layout.customTexts) ? layout.customTexts : [];
+  sel.innerHTML = "";
+  baseFields.forEach(bf => {
+    const o = document.createElement("option");
+    o.value = bf.val;
+    o.textContent = bf.label;
+    sel.appendChild(o);
+  });
+  customs.forEach((ct, idx) => {
+    const o = document.createElement("option");
+    o.value = `custom:${ct.id}`;
+    o.textContent = `Custom Text #${idx + 1}: ${ct.text}`;
+    sel.appendChild(o);
+  });
+  const target = preferredKey || sel.value || "name";
+  const exists = Array.from(sel.options).some(o => o.value === target);
+  sel.value = exists ? target : "name";
+}
+
+function notify(msg) {
+  const box = document.getElementById("toastBox");
+  box.textContent = msg;
+  box.style.display = "block";
+  clearTimeout(window.__toastTimer);
+  window.__toastTimer = setTimeout(() => { box.style.display = "none"; }, 2400);
+}
+
+function setView(mode) {
+  const isFirst = mode === "first";
+  const isSubAdmin = mode === "subadmin";
+  const isAdmin = mode === "admin";
+
+  document.getElementById("tabFirst").classList.toggle("active", isFirst);
+  document.getElementById("tabSubAdmin").classList.toggle("active", isSubAdmin);
+  document.getElementById("tabAdmin").classList.toggle("active", isAdmin);
+
+  document.getElementById("firstPageView").classList.toggle("hidden", !isFirst);
+  document.getElementById("subAdminView").classList.toggle("hidden", !isSubAdmin);
+  document.getElementById("adminView").classList.toggle("hidden", !isAdmin);
+
+  if (isFirst) {
+    syncFirstPageLeadStatus();
+  } else if (isSubAdmin && state.subAdminUnlocked) {
+    renderSubAdminQueue();
+  } else if (isAdmin && state.adminUnlocked) {
+    populateFieldSelect(getActiveMapperLayout());
+    syncMapperInputs();
+    drawMapperCanvas();
+  }
+}
+
+function getLocalFallback() {
+  try {
+    return JSON.parse(localStorage.getItem(LOCAL_FALLBACK_KEY)) || {
+      templates: [{ id: "tpl-1", title: "Default Template 1", image: createSampleCardImage(), layout: getDefaultLayout() }],
+      customFonts: [],
+      leads: [],
+      rotation: { templateIndex: 0, serialCount: 0 }
+    };
+  } catch (_) {
+    return {
+      templates: [{ id: "tpl-1", title: "Default Template 1", image: createSampleCardImage(), layout: getDefaultLayout() }],
+      customFonts: [],
+      leads: [],
+      rotation: { templateIndex: 0, serialCount: 0 }
+    };
+  }
+}
+
+function saveLocalFallback(data) {
+  try {
+    localStorage.setItem(LOCAL_FALLBACK_KEY, JSON.stringify(data));
+  } catch (_) {}
+}
+
+function persistCurrentStateToLocal() {
+  const cur = getLocalFallback();
+  cur.templates = state.templates;
+  cur.customFonts = state.customFonts;
+  cur.leads = state.leads;
+  cur.rotation = state.rotation;
+  saveLocalFallback(cur);
+}
+
+async function syncTemplateToFirebase(tpl) {
+  if (!firebaseOnline || !db || !tpl) return;
+  try {
+    if (tpl.fbKey) {
+      await db.ref(`templates/${tpl.fbKey}`).set({
+        title: tpl.title || "Template",
+        image: tpl.image,
+        layout: tpl.layout || getDefaultLayout(),
+        createdAt: tpl.createdAt || Date.now()
+      });
+    } else {
+      const ref = db.ref("templates").push();
+      tpl.fbKey = ref.key;
+      tpl.id = ref.key;
+      await ref.set({
+        title: tpl.title || "Template",
+        image: tpl.image,
+        layout: tpl.layout || getDefaultLayout(),
+        createdAt: tpl.createdAt || Date.now()
+      });
+    }
+    persistCurrentStateToLocal();
+  } catch (_) {}
+}
+
+function initDataSync() {
+  const fb = getLocalFallback();
+  state.templates = Array.isArray(fb.templates) && fb.templates.length > 0
+    ? fb.templates
+    : [{ id: "tpl-1", title: "Default Template 1", image: createSampleCardImage(), layout: getDefaultLayout() }];
+  state.customFonts = fb.customFonts || [];
+  state.leads = fb.leads || [];
+  state.rotation = fb.rotation || { templateIndex: 0, serialCount: 0 };
+  applyCustomFontsCss();
+  renderAdminAll();
+  renderSubAdminQueue();
+  syncFirstPageLeadStatus();
+
+  if (!firebaseOnline) {
+    document.getElementById("syncModeBadge").textContent = "LOCAL MODE";
+    return;
+  }
+
+  db.ref("rotation").on("value", (snap) => {
+    const val = snap.val();
+    if (val) {
+      state.rotation = {
+        templateIndex: Number(val.templateIndex) || 0,
+        serialCount: Number(val.serialCount) || 0
+      };
+      persistCurrentStateToLocal();
+      renderLoopLabel();
+      renderTemplatesList();
+    }
+  }, () => {
+    document.getElementById("syncModeBadge").textContent = "LOCAL FALLBACK";
+  });
+
+  db.ref("customFonts").on("value", (snap) => {
+    const raw = snap.val();
+    if (raw && typeof raw === "object") {
+      state.customFonts = Object.entries(raw).map(([id, item]) => ({ id, ...item }));
+      persistCurrentStateToLocal();
+      applyCustomFontsCss();
+      syncMapperInputs();
+      drawMapperCanvas();
+    }
+  });
+
+  db.ref("templates").on("value", (snap) => {
+    if (suppressRemoteTemplates || state.draggingKey) return;
+    const raw = snap.val();
+    if (raw && typeof raw === "object") {
+      const list = [];
+      Object.entries(raw).forEach(([fbKey, item]) => {
+        if (item && item.image) {
+          list.push({ id: fbKey, fbKey, ...item });
+        }
+      });
+      if (list.length > 0) {
+        state.templates = list;
+        if (state.selectedTplIdx >= state.templates.length) state.selectedTplIdx = 0;
+        persistCurrentStateToLocal();
+        renderTemplatesList();
+        populateFieldSelect(getActiveMapperLayout());
+        syncMapperInputs();
+        drawMapperCanvas();
+        syncFirstPageLeadStatus();
+      }
+    } else if (state.templates.length > 0) {
+      state.templates.forEach(t => { if (t.image) syncTemplateToFirebase(t); });
+    }
+  });
+
+  db.ref("leads").on("value", (snap) => {
+    const raw = snap.val();
+    if (raw && typeof raw === "object") {
+      state.leads = Object.entries(raw).map(([id, item]) => ({
+        id,
+        createdAt: item.createdAt || Date.now(),
+        ...item
+      })).reverse();
+      persistCurrentStateToLocal();
+      renderLeadsTable();
+      renderSubAdminQueue();
+      syncFirstPageLeadStatus();
+    }
+  });
+}
+
+function transliterateToArabic(name) {
+  const dict = {
+    "sienna": "سيينا", "hartley": "هارتلي", "anthony": "أنتوني", "walker": "ووكر",
+    "charles": "تشارلز", "tai": "تاي", "tanvir": "تنفير", "ahmed": "أحمد",
+    "john": "جون", "smith": "سميث", "michael": "مايكل", "james": "جيمس",
+    "david": "ديفيد", "sarah": "سارة", "emily": "إيميلي", "alex": "أليكس"
+  };
+  const map = {
+    a: "ا", b: "ب", c: "ك", d: "د", e: "ي", f: "ف", g: "ج", h: "ه",
+    i: "ي", j: "ج", k: "ك", l: "ل", m: "م", n: "ن", o: "و", p: "ب",
+    q: "ق", r: "ر", s: "س", t: "ت", u: "و", v: "ف", w: "و", x: "كس",
+    y: "ي", z: "ز"
+  };
+  return name.toLowerCase().trim().split(/\s+/).map(w => dict[w] || w.split("").map(ch => map[ch] || ch).join("")).join(" ");
+}
+
+function formatDob(iso) {
+  if (!iso) return "";
+  const p = iso.split("-");
+  return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : iso;
+}
+
+function buildLicenseNumber(count) {
+  if (count === 1) return "1228955";
+  const base = 1228955 + (count - 1);
+  return String(base).padStart(7, "0");
+}
+
+function loadImg(src) {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = () => resolve(img);
+    img.onerror = () => resolve(null);
+    img.src = src;
+  });
+}
+
+function roundRect(ctx, x, y, w, h, r) {
+  const rad = Math.min(r || 0, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + rad, y);
+  ctx.arcTo(x + w, y, x + w, y + h, rad);
+  ctx.arcTo(x + w, y + h, x, y + h, rad);
+  ctx.arcTo(x, y + h, x, y, rad);
+  ctx.arcTo(x, y, x + w, y, rad);
+  ctx.closePath();
+}
+
+function drawCoverImage(ctx, img, boxW, boxH) {
+  const iw = img.naturalWidth || img.width || boxW;
+  const ih = img.naturalHeight || img.height || boxH;
+  const boxRatio = boxW / boxH;
+  const imgRatio = iw / ih;
+
+  let drawW = boxW;
+  let drawH = boxH;
+  if (imgRatio > boxRatio) {
+    drawH = boxH;
+    drawW = boxH * imgRatio;
+  } else {
+    drawW = boxW;
+    drawH = boxW / imgRatio;
+  }
+  ctx.drawImage(img, -drawW / 2, -drawH / 2, drawW, drawH);
+}
+
+function getEffectiveLeadPhoto(record) {
+  return record.editedPhoto || record.photo || "";
+}
+
+async function renderCardOnCanvas(canvas, tplObj, record, highlightKey = null) {
+  applyCustomFontsCss();
+  const img = await loadImg(tplObj?.image || createSampleCardImage());
+  const w = img?.naturalWidth || 1000;
+  const h = img?.naturalHeight || 630;
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext("2d");
+  ctx.clearRect(0, 0, w, h);
+  if (img) ctx.drawImage(img, 0, 0, w, h);
+
+  const layout = { ...getDefaultLayout(), ...(tplObj?.layout || {}) };
+  layout.customTexts = Array.isArray(tplObj?.layout?.customTexts) ? tplObj.layout.customTexts : [];
+
+  const effectivePhoto = getEffectiveLeadPhoto(record);
+  if (effectivePhoto && layout.photo) {
+    const pImg = await loadImg(effectivePhoto);
+    const p = layout.photo;
+    const pw = Number(p.w) || 205;
+    const ph = Number(p.h) || 255;
+    const pRot = ((Number(p.rotate) || 0) * Math.PI) / 180;
+    if (pImg) {
+      ctx.save();
+      ctx.translate(p.x + pw / 2, p.y + ph / 2);
+      ctx.rotate(pRot);
+      roundRect(ctx, -pw / 2, -ph / 2, pw, ph, p.size || 12);
+      ctx.clip();
+      drawCoverImage(ctx, pImg, pw, ph);
+      ctx.restore();
+    }
+    if (highlightKey === "photo") {
+      ctx.save();
+      ctx.translate(p.x + pw / 2, p.y + ph / 2);
+      ctx.rotate(pRot);
+      ctx.strokeStyle = "#22d3ee";
+      ctx.lineWidth = 3;
+      ctx.setLineDash([7, 5]);
+      ctx.strokeRect(-pw / 2, -ph / 2, pw, ph);
+      ctx.restore();
+    }
+  }
+
+  const textMap = {
+    licenseNo: record.licenseNo,
+    name: record.name,
+    arabic: record.arabic,
+    nationality: record.nationality,
+    americanText: record.americanText || AUTO_FIELDS.americanText,
+    dob: record.dob,
+    issueDate: record.issueDate,
+    expiryDate: record.expiryDate,
+    placeOfIssue: record.placeOfIssue,
+    diCode: record.diCode
+  };
+
+  Object.entries(textMap).forEach(([key, val]) => {
+    const f = layout[key];
+    if (!f || !val) return;
+    const fontPx = ptToPx(f.size || 15);
+    const rotRad = ((Number(f.rotate) || 0) * Math.PI) / 180;
+    const fontFam = f.font || CARD_TEXT_FONT;
+    ctx.save();
+    ctx.font = `500 ${fontPx}px ${fontFam}`;
+    ctx.fillStyle = f.color || "#1c1c1c";
+    ctx.textBaseline = "top";
+    ctx.translate(f.x, f.y);
+    ctx.rotate(rotRad);
+    ctx.fillText(String(val), 0, 0);
+
+    if (highlightKey === key) {
+      const mw = Math.max(ctx.measureText(String(val)).width, 50);
+      const mh = fontPx * 1.25;
+      ctx.strokeStyle = "#22d3ee";
+      ctx.lineWidth = 2;
+      ctx.setLineDash([5, 4]);
+      ctx.strokeRect(-3, -3, mw + 6, mh);
+    }
+    ctx.restore();
+  });
+
+  layout.customTexts.forEach((ct) => {
+    if (!ct || !ct.text) return;
+    const fontPx = ptToPx(ct.size || 16);
+    const rotRad = ((Number(ct.rotate) || 0) * Math.PI) / 180;
+    const fontFam = ct.font || CARD_TEXT_FONT;
+    const cKey = `custom:${ct.id}`;
+    ctx.save();
+    ctx.font = `500 ${fontPx}px ${fontFam}`;
+    ctx.fillStyle = ct.color || "#1c1c1c";
+    ctx.textBaseline = "top";
+    ctx.translate(ct.x || 100, ct.y || 100);
+    ctx.rotate(rotRad);
+    ctx.fillText(String(ct.text), 0, 0);
+
+    if (highlightKey === cKey) {
+      const mw = Math.max(ctx.measureText(String(ct.text)).width, 50);
+      const mh = fontPx * 1.25;
+      ctx.strokeStyle = "#22d3ee";
+      ctx.lineWidth = 2;
+      ctx.setLineDash([5, 4]);
+      ctx.strokeRect(-3, -3, mw + 6, mh);
+    }
+    ctx.restore();
+  });
+}
+
+async function syncFirstPageLeadStatus() {
+  const formPanel = document.getElementById("leadFormPanel");
+  const waitPanel = document.getElementById("waitingSubAdminPanel");
+  const readyPanel = document.getElementById("readyCardPanel");
+
+  if (!state.activeUserLeadId) {
+    formPanel.classList.remove("hidden");
+    waitPanel.classList.add("hidden");
+    readyPanel.classList.add("hidden");
+    return;
+  }
+
+  const lead = state.leads.find(l => l.id === state.activeUserLeadId);
+  if (!lead) {
+    state.activeUserLeadId = "";
+    state.lastRenderedLeadId = "";
+    formPanel.classList.remove("hidden");
+    waitPanel.classList.add("hidden");
+    readyPanel.classList.add("hidden");
+    return;
+  }
+
+  if (lead.photoStatus === "approved" && lead.editedPhoto) {
+    const tplList = state.templates.length > 0
+      ? state.templates
+      : [{ id: "tpl-default", title: "Default Template", image: createSampleCardImage(), layout: getDefaultLayout() }];
+    const usedIdx = ((Number(lead.templateIndexUsed) || 1) - 1 + tplList.length) % tplList.length;
+    const activeTpl = tplList[usedIdx];
+
+    formPanel.classList.add("hidden");
+    waitPanel.classList.add("hidden");
+    readyPanel.classList.remove("hidden");
+
+    const renderToken = `${lead.id}:${usedIdx}:${lead.editedPhoto.slice(-24)}`;
+    if (state.lastRenderedLeadId !== renderToken) {
+      state.lastRenderedLeadId = renderToken;
+      await renderCardOnCanvas(document.getElementById("finalCardCanvas"), activeTpl, lead);
+      state.lastDownloadName = `${(lead.name || "card").toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${lead.licenseNo || "card"}.png`;
+      document.getElementById("finalSummaryText").textContent =
+        `Lic: ${lead.licenseNo} • ${lead.nationality} • ${lead.americanText} • ISS: ${lead.issueDate} • EXP: ${lead.expiryDate} • ${lead.placeOfIssue} • ${lead.diCode}`;
+    }
+  } else {
+    formPanel.classList.add("hidden");
+    readyPanel.classList.add("hidden");
+    waitPanel.classList.remove("hidden");
+  }
+}
+
+function startNewLeadFromFirstPage() {
+  state.activeUserLeadId = "";
+  state.lastRenderedLeadId = "";
+  document.getElementById("leadForm").reset();
+  state.leadPhotoData = "";
+  document.getElementById("leadPhotoPreview").src =
+    "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='68' height='82' viewBox='0 0 68 82'%3E%3Crect width='68' height='82' rx='10' fill='%231e293b'/%3E%3Ccircle cx='34' cy='30' r='12' fill='%23475569'/%3E%3Cpath d='M13 70c2-12 11-19 21-19s19 7 21 19' fill='%23475569'/%3E%3C/svg%3E";
+  document.getElementById("leadPhotoLabel").textContent = "Upload Photo";
+  syncFirstPageLeadStatus();
+}
+
+document.getElementById("leadPhotoFile").addEventListener("change", (e) => {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    state.leadPhotoData = ev.target.result;
+    document.getElementById("leadPhotoPreview").src = state.leadPhotoData;
+    document.getElementById("leadPhotoLabel").textContent = file.name;
+  };
+  reader.readAsDataURL(file);
+});
+
+document.getElementById("leadForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const rawName = document.getElementById("leadName").value.trim();
+  const rawDob = document.getElementById("leadDob").value.trim();
+  if (!rawName || !rawDob || !state.leadPhotoData) return;
+
+  const tplList = state.templates.length > 0
+    ? state.templates
+    : [{ id: "tpl-default", title: "Default Template", image: createSampleCardImage(), layout: getDefaultLayout() }];
+
+  const curIdx = (Number(state.rotation.templateIndex) || 0) % tplList.length;
+  const nextSerialNum = (Number(state.rotation.serialCount) || 0) + 1;
+  const nextTplIdx = (curIdx + 1) % tplList.length;
+  const leadId = "lead-" + Date.now();
+  const submittedAt = Date.now();
+
+  const record = {
+    id: leadId,
+    name: rawName.toUpperCase(),
+    dob: formatDob(rawDob),
+    photo: state.leadPhotoData,
+    editedPhoto: "",
+    photoStatus: "pending_edit",
+    licenseNo: buildLicenseNumber(nextSerialNum),
+    nationality: AUTO_FIELDS.nationality,
+    americanText: AUTO_FIELDS.americanText,
+    issueDate: AUTO_FIELDS.issueDate,
+    expiryDate: AUTO_FIELDS.expiryDate,
+    placeOfIssue: AUTO_FIELDS.placeOfIssue,
+    diCode: AUTO_FIELDS.diCode,
+    arabic: transliterateToArabic(rawName),
+    templateIndexUsed: curIdx + 1,
+    createdAt: submittedAt
+  };
+
+  state.rotation = { templateIndex: nextTplIdx, serialCount: nextSerialNum };
+  state.leads = [record, ...state.leads];
+  state.activeUserLeadId = leadId;
+  state.lastRenderedLeadId = "";
+  persistCurrentStateToLocal();
+
+  if (firebaseOnline && db) {
+    try {
+      await Promise.all([
+        db.ref(`leads/${leadId}`).set(record),
+        db.ref("rotation").set(state.rotation)
+      ]);
+    } catch (_) {}
+  }
+
+  renderAdminAll();
+  renderSubAdminQueue();
+  syncFirstPageLeadStatus();
+});
+
+function downloadReadyCard() {
+  const canvas = document.getElementById("finalCardCanvas");
+  const a = document.createElement("a");
+  a.download = state.lastDownloadName;
+  a.href = canvas.toDataURL("image/png");
+  a.click();
+
+  startNewLeadFromFirstPage();
+}
+
+/* ---------------- SUB ADMIN LOGIC ---------------- */
+document.getElementById("subAdminLoginForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  if (document.getElementById("subAdminPass").value === SUBADMIN_PASS) {
+    state.subAdminUnlocked = true;
+    document.getElementById("subAdminLoginBox").classList.add("hidden");
+    document.getElementById("subAdminMainPanel").classList.remove("hidden");
+    document.getElementById("subAdminLoginErr").style.display = "none";
+    renderSubAdminQueue();
+  } else {
+    document.getElementById("subAdminLoginErr").style.display = "block";
+  }
+});
+
+function lockSubAdmin() {
+  state.subAdminUnlocked = false;
+  document.getElementById("subAdminPass").value = "";
+  document.getElementById("subAdminMainPanel").classList.add("hidden");
+  document.getElementById("subAdminLoginBox").classList.remove("hidden");
+}
+
+function renderSubAdminQueue() {
+  const wrap = document.getElementById("subAdminQueueList");
+  const countEl = document.getElementById("subAdminLeadCount");
+  if (!wrap || !countEl) return;
+
+  countEl.textContent = state.leads.length;
+  wrap.innerHTML = "";
+
+  if (!state.leads.length) {
+    wrap.innerHTML = `<div style="font-size:13px;color:#94a3b8;">No user leads in queue yet.</div>`;
+    return;
+  }
+
+  state.leads.forEach((lead, idx) => {
+    const isApproved = lead.photoStatus === "approved" && lead.editedPhoto;
+    const ts = Number(lead.createdAt) || Date.now();
+    const arrivalClock = formatArrivalClock(ts);
+    const card = document.createElement("div");
+    card.className = "subadmin-card";
+    card.innerHTML = `
+      <div style="display:flex;flex-direction:column;gap:8px;align-items:center;">
+        <img src="${lead.photo || ""}" alt="Original Photo" style="width:88px;height:106px;object-fit:cover;border-radius:10px;border:1px solid var(--border);">
+        ${isApproved ? `<img src="${lead.editedPhoto}" alt="Edited Photo" style="width:88px;height:106px;object-fit:cover;border-radius:10px;border:1px solid #10b981;">` : ""}
+      </div>
+      <div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px;">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <strong style="font-size:15px;">${lead.name || ""}</strong>
+            <span style="font-family:'JetBrains Mono',monospace;font-size:12px;color:#93c5fd;">#${lead.licenseNo || ""}</span>
+            <span class="timer-tag" data-created-at="${ts}">${formatElapsedTime(ts)}</span>
+          </div>
+          <span class="status-pill ${isApproved ? "status-ready" : "status-pending"}">${isApproved ? "EDITED UPLOADED" : "PENDING EDIT"}</span>
+        </div>
+        <div style="font-size:12px;color:#94a3b8;margin-bottom:12px;">
+          DOB: ${lead.dob || ""} • Template #${lead.templateIndexUsed || 1}${arrivalClock ? ` • Sent at ${arrivalClock}` : ""}
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <a class="btn-sm" href="${lead.photo || "#"}" download="${(lead.name || "user").toLowerCase().replace(/[^a-z0-9]+/g, "-")}-raw.png">Download Photo</a>
+          <label class="btn-sm" style="background:linear-gradient(135deg,#059669,#10b981);border-color:transparent;cursor:pointer;">
+            ${isApproved ? "Replace Edited Photo" : "Upload Edited Photo"}
+            <input type="file" accept="image/*" class="hidden" onchange="uploadEditedPhotoForLead(${idx}, this)">
+          </label>
+        </div>
+      </div>
+    `;
+    wrap.appendChild(card);
+  });
+}
+
+async function uploadEditedPhotoForLead(idx, inputEl) {
+  const file = inputEl.files?.[0];
+  if (!file) return;
+  const lead = state.leads[idx];
+  if (!lead) return;
+
+  const reader = new FileReader();
+  reader.onload = async (ev) => {
+    const editedDataUrl = ev.target.result;
+    lead.editedPhoto = editedDataUrl;
+    lead.photoStatus = "approved";
+    lead.photoEditedAt = Date.now();
+    state.lastRenderedLeadId = "";
+    persistCurrentStateToLocal();
+
+    if (firebaseOnline && db && lead.id) {
+      try {
+        await db.ref(`leads/${lead.id}`).update({
+          editedPhoto: editedDataUrl,
+          photoStatus: "approved",
+          photoEditedAt: lead.photoEditedAt
+        });
+      } catch (_) {}
+    }
+
+    renderSubAdminQueue();
+    renderLeadsTable();
+    syncFirstPageLeadStatus();
+    notify(`Edited photo applied for ${lead.name}`);
+  };
+  reader.readAsDataURL(file);
+}
+
+/* ---------------- ADMIN LOGIC ---------------- */
+document.getElementById("adminLoginForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  if (document.getElementById("adminPass").value === ADMIN_PASS) {
+    state.adminUnlocked = true;
+    document.getElementById("adminLoginBox").classList.add("hidden");
+    document.getElementById("adminMainPanel").classList.remove("hidden");
+    document.getElementById("adminLoginErr").style.display = "none";
+    renderAdminAll();
+    populateFieldSelect(getActiveMapperLayout());
+    syncMapperInputs();
+    drawMapperCanvas();
+  } else {
+    document.getElementById("adminLoginErr").style.display = "block";
+  }
+});
+
+function lockAdmin() {
+  state.adminUnlocked = false;
+  document.getElementById("adminPass").value = "";
+  document.getElementById("adminMainPanel").classList.add("hidden");
+  document.getElementById("adminLoginBox").classList.remove("hidden");
+}
+
+document.getElementById("newTplFile").addEventListener("change", async (e) => {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  const title = document.getElementById("newTplName").value.trim() || `Template ${state.templates.length + 1}`;
+  const reader = new FileReader();
+  reader.onload = async (ev) => {
+    const localId = "tpl-" + Date.now();
+    const newTpl = {
+      id: localId,
+      title,
+      image: ev.target.result,
+      layout: getDefaultLayout(),
+      createdAt: Date.now()
+    };
+    suppressRemoteTemplates = true;
+    state.templates.push(newTpl);
+    state.selectedTplIdx = state.templates.length - 1;
+    persistCurrentStateToLocal();
+
+    await syncTemplateToFirebase(newTpl);
+    suppressRemoteTemplates = false;
+
+    document.getElementById("newTplName").value = "";
+    renderAdminAll();
+    populateFieldSelect(getActiveMapperLayout());
+    syncMapperInputs();
+    drawMapperCanvas();
+    notify("Template saved & added to loop");
+  };
+  reader.readAsDataURL(file);
+});
+
+async function deleteTpl(idx) {
+  const target = state.templates[idx];
+  if (!target) return;
+  suppressRemoteTemplates = true;
+  state.templates.splice(idx, 1);
+  if (state.selectedTplIdx >= state.templates.length) state.selectedTplIdx = 0;
+  persistCurrentStateToLocal();
+
+  if (firebaseOnline && db && (target.fbKey || (target.id && !target.id.startsWith("tpl-")))) {
+    const key = target.fbKey || target.id;
+    try { await db.ref(`templates/${key}`).remove(); } catch (_) {}
+  }
+  suppressRemoteTemplates = false;
+  renderAdminAll();
+  populateFieldSelect(getActiveMapperLayout());
+  syncMapperInputs();
+  drawMapperCanvas();
+}
+
+async function deleteLeadItem(idx) {
+  const target = state.leads[idx];
+  if (!target) return;
+  if (target.id === state.activeUserLeadId) {
+    state.activeUserLeadId = "";
+    state.lastRenderedLeadId = "";
+  }
+  state.leads.splice(idx, 1);
+  persistCurrentStateToLocal();
+
+  if (firebaseOnline && db && target.id) {
+    try { await db.ref(`leads/${target.id}`).remove(); } catch (_) {}
+  }
+  renderLeadsTable();
+  renderSubAdminQueue();
+  syncFirstPageLeadStatus();
+}
+
+async function resetLoopCounters() {
+  state.rotation = { templateIndex: 0, serialCount: 0 };
+  persistCurrentStateToLocal();
+  if (firebaseOnline && db) {
+    try { await db.ref("rotation").set(state.rotation); } catch (_) {}
+  }
+  renderLoopLabel();
+  renderTemplatesList();
+  notify("Loop & serial counter reset");
+}
+
+function renderLoopLabel() {
+  const total = Math.max(state.templates.length, 1);
+  const nextNum = ((Number(state.rotation.templateIndex) || 0) % total) + 1;
+  document.getElementById("loopStatusLabel").textContent =
+    `Next Template in Loop: #${nextNum} of ${state.templates.length} | Serials Issued: ${state.rotation.serialCount || 0}`;
+}
+
+function renderTemplatesList() {
+  const grid = document.getElementById("tplGrid");
+  if (!grid) return;
+  grid.innerHTML = "";
+  const total = Math.max(state.templates.length, 1);
+  const nextIdx = (Number(state.rotation.templateIndex) || 0) % total;
+
+  state.templates.forEach((tpl, i) => {
+    const div = document.createElement("div");
+    div.className = `tpl-card ${i === state.selectedTplIdx ? "selected" : ""} ${i === nextIdx ? "next-loop" : ""}`;
+    div.innerHTML = `
+      <img src="${tpl.image}" alt="" onclick="chooseTplForAdjust(${i})">
+      <div style="display:flex;align-items:center;justify-content:space-between;font-size:11px;font-weight:700;">
+        <span>#${i + 1} ${i === nextIdx ? "• NEXT" : ""}</span>
+        <button class="btn-danger" style="padding:3px 7px;font-size:10px;" onclick="deleteTpl(${i})">✕</button>
+      </div>
+      <div style="font-size:12px;color:#cbd5e1;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${tpl.title || "Template"}</div>
+    `;
+    grid.appendChild(div);
+  });
+}
+
+function chooseTplForAdjust(i) {
+  state.selectedTplIdx = i;
+  renderTemplatesList();
+  populateFieldSelect(getActiveMapperLayout());
+  syncMapperInputs();
+  drawMapperCanvas();
+}
+
+function renderLeadsTable() {
+  const tbody = document.getElementById("adminLeadsBody");
+  if (!tbody) return;
+  document.getElementById("adminLeadCount").textContent = state.leads.length;
+  tbody.innerHTML = "";
+
+  state.leads.forEach((l, idx) => {
+    const imgSrc = getEffectiveLeadPhoto(l);
+    const isApproved = l.photoStatus === "approved" && l.editedPhoto;
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td><img class="lead-img" src="${imgSrc}" alt=""></td>
+      <td>
+        <div style="font-weight:700;">${l.name || ""}</div>
+        <div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#93c5fd;">${l.licenseNo || ""} (${l.diCode || "di 957"})</div>
+      </td>
+      <td style="font-family:'JetBrains Mono',monospace;font-size:11px;">
+        <div>DOB: ${l.dob || ""}</div>
+        <div>ISS: ${l.issueDate || ""}</div>
+        <div>EXP: ${l.expiryDate || ""}</div>
+      </td>
+      <td style="font-size:11px;">
+        <div class="status-pill ${isApproved ? "status-ready" : "status-pending"}" style="margin-bottom:4px;">${isApproved ? "READY" : "PENDING"}</div>
+        <div style="color:#94a3b8;">${l.placeOfIssue || ""}</div>
+      </td>
+      <td><button class="btn-danger" onclick="deleteLeadItem(${idx})">✕</button></td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+function renderCustomTextChips(layout) {
+  const wrap = document.getElementById("customTextChips");
+  if (!wrap) return;
+  const customs = Array.isArray(layout.customTexts) ? layout.customTexts : [];
+  wrap.innerHTML = "";
+  customs.forEach((ct, i) => {
+    const chip = document.createElement("div");
+    chip.className = "ct-chip";
+    chip.innerHTML = `
+      <span style="cursor:pointer;font-weight:700;" onclick="selectCustomTextById('${ct.id}')">#${i + 1}: ${ct.text}</span>
+      <button type="button" class="ct-chip-del" onclick="deleteCustomTextById('${ct.id}')">✕</button>
+    `;
+    wrap.appendChild(chip);
+  });
+}
+
+function selectCustomTextById(id) {
+  populateFieldSelect(getActiveMapperLayout(), `custom:${id}`);
+  syncMapperInputs();
+  drawMapperCanvas();
+}
+
+function autoCommitAdjustSilently() {
+  const tpl = state.templates[state.selectedTplIdx];
+  if (!tpl) return;
+  tpl.layout = readMapperInputsIntoLayout(getActiveMapperLayout());
+  persistCurrentStateToLocal();
+}
+
+async function persistLayoutChanges(updatedLayout, msg) {
+  const tpl = state.templates[state.selectedTplIdx];
+  if (!tpl) return;
+  tpl.layout = updatedLayout;
+  persistCurrentStateToLocal();
+
+  if (firebaseOnline && db) {
+    try {
+      const fbKey = tpl.fbKey || (tpl.id && !tpl.id.startsWith("tpl-") ? tpl.id : null);
+      if (fbKey) {
+        await db.ref(`templates/${fbKey}/layout`).set(updatedLayout);
+      } else {
+        await syncTemplateToFirebase(tpl);
+      }
+    } catch (_) {}
+  }
+  state.lastRenderedLeadId = "";
+  syncFirstPageLeadStatus();
+  renderCustomTextChips(updatedLayout);
+  if (msg) notify(msg);
+}
+
+async function addNewCustomText() {
+  const inp = document.getElementById("newCustomTextInput");
+  const txt = inp.value.trim();
+  if (!txt) return;
+  const tpl = state.templates[state.selectedTplIdx];
+  if (!tpl) return;
+
+  const layout = getActiveMapperLayout();
+  const customs = Array.isArray(layout.customTexts) ? [...layout.customTexts] : [];
+  const newItem = {
+    id: "ct-" + Date.now(),
+    text: txt,
+    x: 305,
+    y: 495 + customs.length * 36,
+    size: 16,
+    color: "#1c1c1c",
+    rotate: 0,
+    font: document.getElementById("mapFont")?.value || CARD_TEXT_FONT
+  };
+  customs.push(newItem);
+  layout.customTexts = customs;
+
+  await persistLayoutChanges(layout, "New custom text added");
+  inp.value = "";
+  populateFieldSelect(layout, `custom:${newItem.id}`);
+  syncMapperInputs();
+  drawMapperCanvas();
+}
+
+async function deleteCustomTextById(id) {
+  const tpl = state.templates[state.selectedTplIdx];
+  if (!tpl) return;
+  const layout = getActiveMapperLayout();
+  layout.customTexts = (layout.customTexts || []).filter(c => c.id !== id);
+
+  await persistLayoutChanges(layout, "Custom text deleted");
+  populateFieldSelect(layout, "name");
+  syncMapperInputs();
+  drawMapperCanvas();
+}
+
+function deleteSelectedCustomText() {
+  const key = document.getElementById("mapFieldKey").value;
+  if (!key.startsWith("custom:")) return;
+  deleteCustomTextById(key.replace("custom:", ""));
+}
+
+document.getElementById("newCustomFontFile").addEventListener("change", async (e) => {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  const rawName = document.getElementById("newCustomFontName").value.trim() || file.name.replace(/\.[^.]+$/, "");
+  const cleanFamily = rawName.replace(/[^a-zA-Z0-9 _-]/g, "").trim() || "CustomFont";
+  const reader = new FileReader();
+  reader.onload = async (ev) => {
+    const fontEntry = {
+      id: "font-" + Date.now(),
+      family: cleanFamily,
+      dataUrl: ev.target.result
+    };
+    state.customFonts.push(fontEntry);
+    persistCurrentStateToLocal();
+
+    if (firebaseOnline && db) {
+      try { await db.ref("customFonts").push(fontEntry); } catch (_) {}
+    }
+    applyCustomFontsCss();
+    const chosenFont = `'${cleanFamily}', sans-serif`;
+    populateFontSelect(chosenFont);
+    document.getElementById("newCustomFontName").value = "";
+    e.target.value = "";
+    autoCommitAdjustSilently();
+    drawMapperCanvas();
+    notify(`Custom font "${cleanFamily}" added`);
+  };
+  reader.readAsDataURL(file);
+});
+
+function renderAdminAll() {
+  renderLoopLabel();
+  renderTemplatesList();
+  renderLeadsTable();
+  renderCustomTextChips(getActiveMapperLayout());
+}
+
+function getActiveMapperLayout() {
+  const tpl = state.templates[state.selectedTplIdx];
+  const base = { ...getDefaultLayout(), ...(tpl?.layout || {}) };
+  base.customTexts = Array.isArray(tpl?.layout?.customTexts) ? tpl.layout.customTexts.map(c => ({ ...c })) : [];
+  return base;
+}
+
+function updatePtBadge(val, isPhoto) {
+  const badge = document.getElementById("ptLiveBadge");
+  if (!badge) return;
+  if (isPhoto) {
+    badge.textContent = `${val} px radius`;
+  } else {
+    const pxVal = (Number(val) * PT_TO_PX).toFixed(1);
+    badge.textContent = `${val} pt (${pxVal} px)`;
+  }
+}
+
+function updateRotateBadge(deg) {
+  const badge = document.getElementById("rotLiveBadge");
+  if (!badge) return;
+  badge.textContent = `${Number(deg) || 0}°`;
+}
+
+function stepPtSize(delta) {
+  const input = document.getElementById("mapSize");
+  const slider = document.getElementById("mapSizeRange");
+  const current = parseFloat(input.value) || 15;
+  const next = Math.max(4, Math.min(150, +(current + delta).toFixed(1)));
+  input.value = next;
+  if (slider) slider.value = Math.min(72, Math.max(6, next));
+  const isPhoto = document.getElementById("mapFieldKey").value === "photo";
+  updatePtBadge(next, isPhoto);
+  autoCommitAdjustSilently();
+  drawMapperCanvas();
+}
+
+function stepRotate(delta) {
+  const input = document.getElementById("mapRotate");
+  const slider = document.getElementById("mapRotateRange");
+  const current = parseFloat(input.value) || 0;
+  const next = Math.max(-180, Math.min(180, +(current + delta).toFixed(1)));
+  input.value = next;
+  if (slider) slider.value = next;
+  updateRotateBadge(next);
+  autoCommitAdjustSilently();
+  drawMapperCanvas();
+}
+
+function syncMapperInputs() {
+  const key = document.getElementById("mapFieldKey").value;
+  const layout = getActiveMapperLayout();
+  const isPhoto = key === "photo";
+  const isCustom = key.startsWith("custom:");
+  const customId = isCustom ? key.replace("custom:", "") : null;
+  const f = isCustom
+    ? (layout.customTexts.find(c => c.id === customId) || { x: 305, y: 495, size: 16, color: "#1c1c1c", rotate: 0, text: "", font: CARD_TEXT_FONT })
+    : (layout[key] || getDefaultLayout()[key]);
+
+  const sz = f.size ?? 15;
+  const rot = Number(f.rotate) || 0;
+
+  document.getElementById("mapX").value = f.x ?? 0;
+  document.getElementById("mapY").value = f.y ?? 0;
+  document.getElementById("mapSize").value = sz;
+  document.getElementById("mapSizeRange").value = Math.min(72, Math.max(6, sz));
+  document.getElementById("mapRotate").value = rot;
+  document.getElementById("mapRotateRange").value = rot;
+  document.getElementById("mapSizeLabel").textContent = isPhoto ? "Corner Radius (px)" : "Text Size (pt)";
+  document.getElementById("ptSliderRow").classList.toggle("hidden", isPhoto);
+
+  document.getElementById("photoExtraW").classList.toggle("hidden", !isPhoto);
+  document.getElementById("photoExtraH").classList.toggle("hidden", !isPhoto);
+  document.getElementById("textColorWrap").classList.toggle("hidden", isPhoto);
+  document.getElementById("textFontWrap").classList.toggle("hidden", isPhoto);
+  document.getElementById("customTextValueWrap").classList.toggle("hidden", !isCustom);
+  document.getElementById("deleteSelectedCustomBtn").classList.toggle("hidden", !isCustom);
+
+  if (isPhoto) {
+    document.getElementById("mapW").value = f.w ?? 205;
+    document.getElementById("mapH").value = f.h ?? 255;
+  } else {
+    document.getElementById("mapColor").value = f.color || "#1c1c1c";
+    populateFontSelect(f.font || CARD_TEXT_FONT);
+    if (isCustom) {
+      document.getElementById("mapCustomValue").value = f.text || "";
+    }
+  }
+  updatePtBadge(sz, isPhoto);
+  updateRotateBadge(rot);
+}
+
+function readMapperInputsIntoLayout(baseLayout) {
+  const key = document.getElementById("mapFieldKey").value;
+  const x = Number(document.getElementById("mapX").value) || 0;
+  const y = Number(document.getElementById("mapY").value) || 0;
+  const size = parseFloat(document.getElementById("mapSize").value) || 15;
+  const rotate = parseFloat(document.getElementById("mapRotate").value) || 0;
+  const font = document.getElementById("mapFont")?.value || CARD_TEXT_FONT;
+
+  if (key === "photo") {
+    const w = Number(document.getElementById("mapW").value) || 205;
+    const h = Number(document.getElementById("mapH").value) || 255;
+    baseLayout.photo = { ...baseLayout.photo, x, y, w, h, size, rotate };
+  } else if (key.startsWith("custom:")) {
+    const customId = key.replace("custom:", "");
+    const color = document.getElementById("mapColor").value || "#1c1c1c";
+    const text = document.getElementById("mapCustomValue").value;
+    baseLayout.customTexts = (baseLayout.customTexts || []).map(c =>
+      c.id === customId ? { ...c, x, y, size, color, rotate, font, text } : c
+    );
+  } else {
+    const color = document.getElementById("mapColor").value || "#1c1c1c";
+    baseLayout[key] = { ...baseLayout[key], x, y, size, color, rotate, font };
+  }
+  return baseLayout;
+}
+
+document.getElementById("mapSizeRange").addEventListener("input", (e) => {
+  const val = parseFloat(e.target.value) || 15;
+  document.getElementById("mapSize").value = val;
+  updatePtBadge(val, document.getElementById("mapFieldKey").value === "photo");
+  autoCommitAdjustSilently();
+  drawMapperCanvas();
+});
+
+document.getElementById("mapRotateRange").addEventListener("input", (e) => {
+  const val = parseFloat(e.target.value) || 0;
+  document.getElementById("mapRotate").value = val;
+  updateRotateBadge(val);
+  autoCommitAdjustSilently();
+  drawMapperCanvas();
+});
+
+["mapFieldKey", "mapX", "mapY", "mapSize", "mapRotate", "mapFont", "mapW", "mapH", "mapColor", "mapCustomValue"].forEach(id => {
+  document.getElementById(id).addEventListener("input", () => {
+    if (id === "mapFieldKey") {
+      syncMapperInputs();
+    } else if (id === "mapSize") {
+      const val = parseFloat(document.getElementById("mapSize").value) || 15;
+      document.getElementById("mapSizeRange").value = Math.min(72, Math.max(6, val));
+      updatePtBadge(val, document.getElementById("mapFieldKey").value === "photo");
+      autoCommitAdjustSilently();
+    } else if (id === "mapRotate") {
+      const val = parseFloat(document.getElementById("mapRotate").value) || 0;
+      document.getElementById("mapRotateRange").value = Math.min(180, Math.max(-180, val));
+      updateRotateBadge(val);
+      autoCommitAdjustSilently();
+    } else {
+      autoCommitAdjustSilently();
+    }
+    drawMapperCanvas();
+  });
+});
+
+async function saveTemplateAdjust() {
+  const tpl = state.templates[state.selectedTplIdx];
+  if (!tpl) return;
+  const updated = readMapperInputsIntoLayout(getActiveMapperLayout());
+  const curKey = document.getElementById("mapFieldKey").value;
+  await persistLayoutChanges(updated, "Template layout saved");
+  populateFieldSelect(updated, curKey);
+  syncMapperInputs();
+  drawMapperCanvas();
+}
+
+function drawMapperCanvas() {
+  const canvas = document.getElementById("mapperCanvas");
+  if (!canvas) return;
+  const tpl = state.templates[state.selectedTplIdx] || { image: createSampleCardImage(), layout: getDefaultLayout() };
+  const layout = readMapperInputsIntoLayout(getActiveMapperLayout());
+  const key = document.getElementById("mapFieldKey").value;
+
+  const previewRecord = {
+    photo: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='205' height='255' viewBox='0 0 205 255'%3E%3Crect width='205' height='255' fill='%23cbd5e1'/%3E%3Ccircle cx='102' cy='92' r='36' fill='%2364748b'/%3E%3Cpath d='M36 218c8-38 35-58 66-58s58 20 66 58' fill='%2364748b'/%3E%3C/svg%3E",
+    licenseNo: "1228955",
+    name: "TANVIR AHMED",
+    arabic: "تنفير أحمد",
+    nationality: AUTO_FIELDS.nationality,
+    americanText: AUTO_FIELDS.americanText,
+    dob: "14/08/1996",
+    issueDate: AUTO_FIELDS.issueDate,
+    expiryDate: AUTO_FIELDS.expiryDate,
+    placeOfIssue: AUTO_FIELDS.placeOfIssue,
+    diCode: AUTO_FIELDS.diCode
+  };
+
+  renderCardOnCanvas(canvas, { ...tpl, layout }, previewRecord, key);
+}
+
+const mapperCanvasEl = document.getElementById("mapperCanvas");
+function canvasPt(e) {
+  const r = mapperCanvasEl.getBoundingClientRect();
+  return {
+    x: ((e.clientX - r.left) / r.width) * mapperCanvasEl.width,
+    y: ((e.clientY - r.top) / r.height) * mapperCanvasEl.height
+  };
+}
+
+mapperCanvasEl.addEventListener("mousedown", (e) => {
+  const pt = canvasPt(e);
+  const layout = getActiveMapperLayout();
+  const p = layout.photo;
+  if (pt.x >= p.x && pt.x <= p.x + p.w && pt.y >= p.y && pt.y <= p.y + p.h) {
+    state.draggingKey = "photo";
+    state.dragOffset = { x: pt.x - p.x, y: pt.y - p.y };
+    document.getElementById("mapFieldKey").value = "photo";
+    syncMapperInputs();
+    return;
+  }
+
+  for (const ct of (layout.customTexts || [])) {
+    const hitH = ptToPx(ct.size || 16) + 12;
+    if (pt.x >= ct.x - 6 && pt.x <= ct.x + 220 && pt.y >= ct.y - 6 && pt.y <= ct.y + hitH) {
+      const cKey = `custom:${ct.id}`;
+      state.draggingKey = cKey;
+      state.dragOffset = { x: pt.x - ct.x, y: pt.y - ct.y };
+      document.getElementById("mapFieldKey").value = cKey;
+      syncMapperInputs();
+      return;
+    }
+  }
+
+  for (const [k, f] of Object.entries(layout)) {
+    if (k === "photo" || k === "customTexts" || !f) continue;
+    const hitH = ptToPx(f.size || 15) + 12;
+    if (pt.x >= f.x - 6 && pt.x <= f.x + 220 && pt.y >= f.y - 6 && pt.y <= f.y + hitH) {
+      state.draggingKey = k;
+      state.dragOffset = { x: pt.x - f.x, y: pt.y - f.y };
+      document.getElementById("mapFieldKey").value = k;
+      syncMapperInputs();
+      return;
+    }
+  }
+});
+
+window.addEventListener("mousemove", (e) => {
+  if (!state.draggingKey) return;
+  const pt = canvasPt(e);
+  const nx = Math.max(0, Math.min(mapperCanvasEl.width - 10, Math.round(pt.x - state.dragOffset.x)));
+  const ny = Math.max(0, Math.min(mapperCanvasEl.height - 10, Math.round(pt.y - state.dragOffset.y)));
+  document.getElementById("mapX").value = nx;
+  document.getElementById("mapY").value = ny;
+  autoCommitAdjustSilently();
+  drawMapperCanvas();
+});
+
+window.addEventListener("mouseup", () => {
+  if (state.draggingKey) {
+    state.draggingKey = null;
+    saveTemplateAdjust();
+  }
+});
+
+populateFieldSelect(getDefaultLayout(), "name");
+populateFontSelect(BUILTIN_FONTS[0]);
+initDataSync();
+</script>
+</body>
+</html>
